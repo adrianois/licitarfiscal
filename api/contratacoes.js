@@ -20,7 +20,8 @@ module.exports = async (req, res) => {
                 return res.status(400).json({ error: 'Estado (UF) é obrigatório ao informar a cidade.' });
             }
             try {
-                const ibgeRes = await axios.get(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${uf}/municipios`);
+                const ufParam = uf.length > 2 && (uf.toLowerCase() === 'mato grosso do sul' || uf.toLowerCase() === 'mato grosso do sul'.normalize('NFD').replace(/[\u0300-\u036f]/g, '')) ? 'MS' : uf;
+                const ibgeRes = await axios.get(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${ufParam}/municipios`);
                 const municipios = ibgeRes.data;
                 const cidadeNorm = cidade.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
                 const munEncontrado = municipios.find(m => m.nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim() === cidadeNorm);
