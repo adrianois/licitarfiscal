@@ -166,3 +166,8 @@ document.getElementById('btnBuscar').addEventListener('click', () => {
     paginaAtual = 1;
     carregarDados(paginaAtual);
 });
+
+document.getElementById('fecharDetalhes')?.addEventListener('click', () => {
+    document.getElementById('modalDetalhes')?.close();
+});
+
