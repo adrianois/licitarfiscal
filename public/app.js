@@ -90,30 +90,19 @@ async function carregarDados(pagina = 1) {
             btnDetalhe.textContent = 'Detalhe';
             btnDetalhe.className = 'btn-detalhe';
             btnDetalhe.addEventListener('click', () => {
-                let dialog = document.getElementById('modalDetalhes');
-                if (!dialog) {
-                    dialog = document.createElement('dialog');
-                    dialog.id = 'modalDetalhes';
-                    dialog.style.padding = '2rem';
-                    dialog.style.borderRadius = '8px';
-                    dialog.style.maxWidth = '600px';
-                    dialog.style.width = '100%';
-                    dialog.style.border = 'none';
-                    dialog.style.boxShadow = '0 4px 12px rgba(0,0,0,0.2)';
-                    document.body.appendChild(dialog);
-                }
-                dialog.innerHTML = `
-                    <h3>Detalhes da Contratação</h3>
+                const dialog = document.getElementById('modalDetalhes');
+                const conteudo = document.getElementById('conteudoDetalhes');
+                const dataInicioProposta = item.dataInicioVigencia || item.dataAberturaProposta ? (item.dataAberturaProposta ? item.dataAberturaProposta.split('T')[0] : '-') : '-';
+                const dataFimProposta = item.dataFimVigencia || item.dataEncerramentoProposta ? (item.dataEncerramentoProposta ? item.dataEncerramentoProposta.split('T')[0] : '-') : '-';
+                conteudo.innerHTML = `
                     <p><strong>Órgão:</strong> ${orgao}</p>
                     <p><strong>CNPJ:</strong> ${cnpj}</p>
                     <p><strong>Objeto:</strong> ${objeto}</p>
                     <p><strong>Data de Publicação:</strong> ${dataPub}</p>
                     <p><strong>Valor Estimado:</strong> ${valor}</p>
-                    <div style="margin-top: 1.5rem; text-align: right;">
-                        <button id="fecharModal" style="padding: 0.5rem 1rem;">Fechar</button>
-                    </div>
+                    <p><strong>Data de início de recebimento de propostas:</strong> ${dataInicioProposta}</p>
+                    <p><strong>Data fim de recebimento de propostas:</strong> ${dataFimProposta}</p>
                 `;
-                dialog.querySelector('#fecharModal').addEventListener('click', () => dialog.close());
                 dialog.showModal();
             });
             tdAcao.appendChild(btnDetalhe);

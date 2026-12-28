@@ -39,7 +39,7 @@ app.get('/api/contratacoes', async (req, res) => {
                 }
                 codigoMunicipioIbge = munEncontrado.id;
             } catch (err) {
-                return res.status(400).json({ error: 'Cidade não encontrada neste estado' });
+                return res.status(503).json({ error: 'Serviço fora do ar' });
             }
         }
 
