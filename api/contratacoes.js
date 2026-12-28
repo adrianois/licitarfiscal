@@ -9,8 +9,10 @@ module.exports = async (req, res) => {
             return dataStr.replace(/\D/g, '');
         };
 
-        const dIni = formatarData(dataInicial) || '20261201';
-        const dFim = formatarData(dataFinal) || '20261228';
+        const hoje = new Date();
+        const formatar = d => d.toISOString().slice(0,10).replace(/-/g,'');
+        const dIni = formatarData(dataInicial) || formatar(hoje);
+        const dFim = formatarData(dataFinal) || formatar(hoje);
 
         let codigoMunicipioIbge = '';
         if (cidade) {

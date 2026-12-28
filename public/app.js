@@ -28,11 +28,20 @@ async function carregarDados(pagina = 1) {
         params.append('pagina', pagina);
 
         const response = await fetch(url + params.toString());
-        const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(data.error || 'Falha ao comunicar com o servidor.');
+            let errorMsg = 'Falha ao comunicar com o servidor.';
+            try {
+                const errData = await response.json();
+                errorMsg = errData.error || errorMsg;
+            } catch (_) {
+                const errText = await response.text();
+                errorMsg = errText || errorMsg;
+            }
+            throw new Error(errorMsg);
         }
+
+        const data = await response.json();
 
         const itens = data.data || [];
 
@@ -85,7 +94,7 @@ async function carregarDados(pagina = 1) {
 
     } catch (error) {
         console.error('Erro na requisição:', error);
-        tbody.innerHTML = `<tr><td colspan="5" class="empty" style="color: #dc2626;">${error.message || 'Erro ao carregar os dados da API. Tente novamente mais tarde.'}</tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="empty" style="color: #dc2626;">${error.message || 'Erro ao carregar os dados da API. Tente novamente mais tarde.'}</td></tr>`;
         if (paginacaoDiv) paginacaoDiv.innerHTML = '';
     }
 }
