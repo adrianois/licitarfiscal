@@ -10,7 +10,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 app.get('/api/contratacoes', async (req, res) => {
     try {
-        const { dataInicial, dataFinal, uf, cidade, cnpjOrgao } = req.query;
+        const { dataInicial, dataFinal, uf, cidade, cnpjOrgao, pagina = 1 } = req.query;
         const axios = require('axios');
 
         const formatarData = (dataStr) => {
@@ -21,12 +21,16 @@ app.get('/api/contratacoes', async (req, res) => {
         const dIni = formatarData(dataInicial) || '20260101';
         const dFim = formatarData(dataFinal) || '20261228';
 
-        let url = `https://pncp.gov.br/api/consulta/v1/contratacoes/publicacao?dataInicial=${dIni}&dataFinal=${dFim}&codigoModalidadeContratacao=8&pagina=1`;
+        let url = `https://pncp.gov.br/api/consulta/v1/contratacoes/publicacao?dataInicial=${dIni}&dataFinal=${dFim}&pagina=${pagina}`;
         if (uf) url += `&uf=${uf.toUpperCase()}`;
         if (cidade) url += `&codigoMunicipioIbge=${encodeURIComponent(cidade)}`;
         if (cnpjOrgao) url += `&cnpj=${cnpjOrgao}`;
 
-        const response = await axios.get(url);
+        const response = await axios.get(url, {
+            headers: {
+                'User-Agent': 'Mozilla/5.0'
+            }
+        });
         res.json(response.data);
     } catch (error) {
         console.error('Erro ao buscar dados do PNCP:', error.response?.data || error.message);
