@@ -21,7 +21,7 @@ document.getElementById('btnBuscar').addEventListener('click', async function() 
         }
 
         const data = await response.json();
-        const itens = data.items || data.contratacoes || (Array.isArray(data) ? data : []);
+        const itens = data.data || data.items || data.contratacoes || (Array.isArray(data) ? data : []);
 
         if (!itens || itens.length === 0) {
             tbody.innerHTML = `<tr><td colspan="5" class="empty">Nenhum registro encontrado para os filtros informados.</td></tr>`;
