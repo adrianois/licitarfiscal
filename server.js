@@ -10,22 +10,18 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 app.get('/api/contratacoes', async (req, res) => {
     try {
-        const { dataInicial, dataFinal, uf, cidade } = req.query;
-        
-        // Exemplo de integração ou mock caso a API externa não responda
-        const dadosExemplo = [
-            {
-                orgao: "Prefeitura Municipal de Exemplo",
-                cnpj: "00.000.000/0001-00",
-                objeto: "Aquisição de material de escritório para atendimento das secretarias municipais.",
-                data: "2026-12-28",
-                valor: "R$ 45.000,00"
-            }
-        ];
+        const { dataInicial, dataFinal, uf, cidade, cnpjOrgao } = req.query;
+        const axios = require('axios');
 
-        res.json(dadosExemplo);
+        let url = `https://pncp.gov.br/api/search/v1/contratacoes?dataInicial=${dataInicial || ''}&dataFinal=${dataFinal || ''}`;
+        if (uf) url += `&uf=${uf}`;
+        if (cidade) url += `&municipio=${encodeURIComponent(cidade)}`;
+        if (cnpjOrgao) url += `&cnpjOrgao=${cnpjOrgao}`;
+
+        const response = await axios.get(url);
+        res.json(response.data);
     } catch (error) {
-        console.error('Erro ao buscar dados do PNCP:', error);
+        console.error('Erro ao buscar dados do PNCP:', error.message);
         res.status(500).json({ error: 'Erro interno ao consultar o PNCP.' });
     }
 });
