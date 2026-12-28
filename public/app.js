@@ -51,11 +51,21 @@ async function carregarDados(pagina = 1) {
         }
 
         tbody.innerHTML = '';
+        function formatarData(dataStr) {
+            if (!dataStr) return '-';
+            const parteData = dataStr.split('T')[0];
+            const partes = parteData.split('-');
+            if (partes.length === 3) {
+                return `${partes[2]}/${partes[1]}/${partes[0]}`;
+            }
+            return parteData;
+        }
+
         itens.forEach(item => {
             const orgao = item.orgaoEntidade?.razaoSocial || 'Órgão não informado';
             const cnpj = item.orgaoEntidade?.cnpj || '-';
             const objeto = item.objetoCompra || 'Objeto não informado';
-            const dataPub = item.dataPublicacaoPncp ? item.dataPublicacaoPncp.split('T')[0] : '-';
+            const dataPub = formatarData(item.dataPublicacaoPncp);
             const valor = item.valorTotalEstimado !== undefined ? Number(item.valorTotalEstimado).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : 'Não informado';
 
             const tr = document.createElement('tr');
@@ -92,8 +102,8 @@ async function carregarDados(pagina = 1) {
             btnDetalhe.addEventListener('click', () => {
                 const dialog = document.getElementById('modalDetalhes');
                 const conteudo = document.getElementById('conteudoDetalhes');
-                const dataInicioProposta = item.dataInicioVigencia || item.dataAberturaProposta ? (item.dataAberturaProposta ? item.dataAberturaProposta.split('T')[0] : '-') : '-';
-                const dataFimProposta = item.dataFimVigencia || item.dataEncerramentoProposta ? (item.dataEncerramentoProposta ? item.dataEncerramentoProposta.split('T')[0] : '-') : '-';
+                const dataInicioProposta = formatarData(item.dataAberturaProposta || item.dataInicioVigencia);
+                const dataFimProposta = formatarData(item.dataEncerramentoProposta || item.dataFimVigencia);
                 conteudo.innerHTML = `
                     <p><strong>Órgão:</strong> ${orgao}</p>
                     <p><strong>CNPJ:</strong> ${cnpj}</p>
