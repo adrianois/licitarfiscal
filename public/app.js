@@ -167,7 +167,7 @@ document.getElementById('btnBuscar').addEventListener('click', () => {
     carregarDados(paginaAtual);
 });
 
-document.getElementById('fecharDetalhes')?.addEventListener('click', () => {
+document.getElementById('fecharModal')?.addEventListener('click', () => {
     document.getElementById('modalDetalhes')?.close();
 });
 
