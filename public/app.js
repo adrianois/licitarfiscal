@@ -28,23 +28,43 @@ document.getElementById('btnBuscar').addEventListener('click', async function() 
             return;
         }
 
-        tbody.innerHTML = itens.map(item => {
+        tbody.innerHTML = '';
+        itens.forEach(item => {
             const orgao = item.orgaoNome || item.orgao?.razaoSocial || item.orgao?.nome || 'Órgão não informado';
             const cnpj = item.orgaoCNPJ || item.orgao?.cnpj || item.cnpjOrgao || '-';
             const objeto = item.objeto || item.descricao || 'Objeto não informado';
             const dataPub = item.dataPublicacaoPncp || item.dataPublicacao || item.dataAberturaProposta || '-';
             const valor = item.valorTotalEstimado !== undefined ? Number(item.valorTotalEstimado).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : (item.valorEstimado ? Number(item.valorEstimado).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : 'Não informado');
 
-            return `
-                <tr>
-                    <td><strong>${orgao}</strong></td>
-                    <td>${cnpj}</td>
-                    <td>${objeto}</td>
-                    <td>${dataPub}</td>
-                    <td><span class="badge">${valor}</span></td>
-                </tr>
-            `;
-        }).join('');
+            const tr = document.createElement('tr');
+
+            const tdOrgao = document.createElement('td');
+            const strong = document.createElement('strong');
+            strong.textContent = orgao;
+            tdOrgao.appendChild(strong);
+            tr.appendChild(tdOrgao);
+
+            const tdCnpj = document.createElement('td');
+            tdCnpj.textContent = cnpj;
+            tr.appendChild(tdCnpj);
+
+            const tdObjeto = document.createElement('td');
+            tdObjeto.textContent = objeto;
+            tr.appendChild(tdObjeto);
+
+            const tdData = document.createElement('td');
+            tdData.textContent = dataPub;
+            tr.appendChild(tdData);
+
+            const tdValor = document.createElement('td');
+            const span = document.createElement('span');
+            span.className = 'badge';
+            span.textContent = valor;
+            tdValor.appendChild(span);
+            tr.appendChild(tdValor);
+
+            tbody.appendChild(tr);
+        });
 
     } catch (error) {
         console.error('Erro na requisição:', error);
