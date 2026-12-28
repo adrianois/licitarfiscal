@@ -259,17 +259,26 @@
                             <th>Objeto</th>
                             <th>Data Publicação</th>
                             <th>Valor Estimado</th>
+                            <th>Ações</th>
                         </tr>
                     </thead>
                     <tbody id="resultadoTabela">
                         <tr>
-                            <td colspan="5" class="empty">Utilize os filtros acima para realizar uma consulta.</td>
+                            <td colspan="6" class="empty">Utilize os filtros acima para realizar uma consulta.</td>
                         </tr>
                     </tbody>
                 </table>
             </div>
         </div>
     </div>
+
+    <dialog id="modalDetalhes" style="padding: 2rem; border-radius: 12px; border: 1px solid var(--border); max-width: 600px; width: 100%; background: var(--surface); color: var(--text); box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1);">
+        <h2 style="margin-bottom: 1rem; color: var(--primary);">Detalhes da Contratação</h2>
+        <div id="conteudoDetalhes" style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.5rem; font-size: 0.9rem;"></div>
+        <div style="display: flex; justify-content: flex-end;">
+            <button id="fecharModal">Fechar</button>
+        </div>
+    </dialog>
 
     <script src="app.js"></script>
 </body>
