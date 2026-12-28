@@ -29,7 +29,7 @@ app.get('/api/contratacoes', async (req, res) => {
                 return res.status(400).json({ error: 'Estado (UF) é obrigatório ao informar a cidade.' });
             }
             try {
-                const ufParam = uf.length > 2 && (uf.toLowerCase() === 'mato grosso do sul' || uf.toLowerCase() === 'mato grosso do sul'.normalize('NFD').replace(/[\u0300-\u036f]/g, '')) ? 'MS' : uf;
+                const ufParam = uf.length > 2 ? (uf.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase() === 'mato grosso do sul' ? 'MS' : uf.substring(0,2)) : uf;
                 const ibgeRes = await axios.get(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${ufParam}/municipios`);
                 const municipios = ibgeRes.data;
                 const cidadeNorm = cidade.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
