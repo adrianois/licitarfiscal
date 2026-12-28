@@ -10,7 +10,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 app.get('/api/contratacoes', async (req, res) => {
     try {
-        const { dataInicial, dataFinal, uf, cidade, cnpjOrgao, pagina = 1 } = req.query;
+        let { dataInicial, dataFinal, uf, cidade, cnpjOrgao, cnpj, pagina = 1, codigoModalidadeContratacao = '6' } = req.query;
         const axios = require('axios');
 
         const formatarData = (dataStr) => {
@@ -18,13 +18,33 @@ app.get('/api/contratacoes', async (req, res) => {
             return dataStr.replace(/\D/g, '');
         };
 
-        const dIni = formatarData(dataInicial) || '20260101';
+        const dIni = formatarData(dataInicial) || '20261201';
         const dFim = formatarData(dataFinal) || '20261228';
 
-        let url = `https://pncp.gov.br/api/consulta/v1/contratacoes/publicacao?dataInicial=${dIni}&dataFinal=${dFim}&pagina=${pagina}`;
+        let codigoMunicipioIbge = '';
+        if (cidade) {
+            if (!uf) {
+                return res.status(400).json({ error: 'Estado (UF) é obrigatório ao informar a cidade.' });
+            }
+            try {
+                const ibgeRes = await axios.get(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${uf}/municipios`);
+                const municipios = ibgeRes.data;
+                const cidadeNorm = cidade.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+                const munEncontrado = municipios.find(m => m.nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim() === cidadeNorm);
+                if (!munEncontrado) {
+                    return res.status(400).json({ error: 'Cidade não encontrada neste estado' });
+                }
+                codigoMunicipioIbge = munEncontrado.id;
+            } catch (err) {
+                return res.status(400).json({ error: 'Cidade não encontrada neste estado' });
+            }
+        }
+
+        let url = `https://pncp.gov.br/api/consulta/v1/contratacoes/publicacao?dataInicial=${dIni}&dataFinal=${dFim}&codigoModalidadeContratacao=${codigoModalidadeContratacao}&pagina=${pagina}`;
         if (uf) url += `&uf=${uf.toUpperCase()}`;
-        if (cidade) url += `&codigoMunicipioIbge=${encodeURIComponent(cidade)}`;
-        if (cnpjOrgao) url += `&cnpj=${cnpjOrgao}`;
+        if (codigoMunicipioIbge) url += `&codigoMunicipioIbge=${codigoMunicipioIbge}`;
+        const cnpjFiltro = cnpjOrgao || cnpj;
+        if (cnpjFiltro) url += `&cnpj=${cnpjFiltro}`;
 
         const response = await axios.get(url, {
             headers: {
@@ -34,7 +54,8 @@ app.get('/api/contratacoes', async (req, res) => {
         res.json(response.data);
     } catch (error) {
         console.error('Erro ao buscar dados do PNCP:', error.response?.data || error.message);
-        res.status(500).json({ error: 'Erro interno ao consultar o PNCP.' });
+        const status = error.response?.status || 500;
+        res.status(status).json({ error: error.response?.data?.error || 'Erro interno ao consultar o PNCP.' });
     }
 });
 
