@@ -35,8 +35,7 @@ async function carregarDados(pagina = 1) {
                 const errData = await response.json();
                 errorMsg = errData.error || errorMsg;
             } catch (_) {
-                const errText = await response.text();
-                errorMsg = errText || errorMsg;
+                errorMsg = 'Erro interno no servidor.';
             }
             throw new Error(errorMsg);
         }
